@@ -35,8 +35,12 @@ async def research(body: ResearchInput):
     # Call the research agent and stream the response back to the frontend
 
     async def stream_response():
-        async for chunk in research_agent(question):
-            yield chunk
+        try:
+            async for chunk in research_agent(question):
+                yield chunk
+        except Exception as e:
+            logger.error(f"Error while processing research request: {e}")
+            yield f"Error: {str(e)}"
     
     return StreamingResponse(content=stream_response(), media_type="text/plain")
 
