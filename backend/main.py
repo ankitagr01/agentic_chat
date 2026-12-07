@@ -1,9 +1,15 @@
+import logging
+from urllib import response
+
 from fastapi import FastAPI, UploadFile, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
+from agent import research_agent
+
 
 app = FastAPI(title="Research agent")
+logger = logging.getLogger(__name__)
 
 class ResearchInput(BaseModel):
     request: str
@@ -21,13 +27,18 @@ async def research(body: ResearchInput):
     """
     Handle research requests, stream the answer
     """
-    if not body.request:
-        return JSONResponse(content={"error": "Request field is required."}, status_code=400)
+    question = body.request.strip()
+    logger.info(f"Received research request: {question}")
+    if not question:
+       raise ValueError("The 'request' field is required and cannot be empty.")
     
-    dummy_response = "This is a dummy response."
+    # Call the research agent and stream the response back to the frontend
 
+    async def stream_response():
+        async for chunk in research_agent(question):
+            yield chunk
     
-    return StreamingResponse(content=dummy_response)
+    return StreamingResponse(content=stream_response(), media_type="text/plain")
 
 
 
