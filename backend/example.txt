@@ -1,0 +1,95 @@
+Requirements Specification: BMU-48 Battery Management Unit
+Kessler Mobility GmbH (fictional company, test document)
+Document ID: KM-SPEC-BMU48, Version 0.9 (draft), Date: 14 November 2026
+Owner: Systems Engineering, Lena Hoffmann
+
+1. Purpose and scope
+
+This document lists the system requirements for the BMU-48, the battery management unit of the Kessler CargoLine e-cargo bike. The BMU-48 monitors and protects a 48 V lithium-ion battery pack (13 cells in series, 4 in parallel, 13S4P) with a nominal capacity of 20 Ah. It measures cell voltages, currents and temperatures, balances the cells, controls charging, and talks to the motor controller over CAN.
+
+Out of scope: the motor controller, the charger hardware, and the mobile app. The app requirements are in KM-SPEC-APP.
+
+Requirements are written as "shall" statements. Each requirement has an ID, a priority (Must, Should, Could), a verification method (Test, Analysis, Inspection, Demonstration) and a status (Approved, Draft, Open).
+
+2. Applicable standards
+
+- EN 15194: safety requirements for electrically power assisted cycles (EPAC).
+- IEC 62133-2: safety requirements for portable sealed secondary lithium cells and batteries.
+- UN 38.3: transport tests for lithium batteries.
+- IEC 61000-6-2 and IEC 61000-6-4: electromagnetic compatibility (immunity and emissions) for industrial environments.
+- ISO 13849-1: safety-related parts of control systems. The protection functions in section 5 shall reach Performance Level c (PL c).
+
+3. Customer needs
+
+- CN-01: The rider needs a range of at least 60 km with a 100 kg load in normal city use.
+- CN-02: The battery must be safe to charge indoors, for example in an apartment hallway.
+- CN-03: The bike must work in winter in Central Europe.
+- CN-04: The fleet operator needs to see battery health remotely.
+
+4. Electrical requirements
+
+REQ-ELE-001 (Must, Test, Approved): The BMU shall measure each cell voltage with an accuracy of plus or minus 5 mV between 2.5 V and 4.25 V. Derived from CN-02.
+
+REQ-ELE-002 (Must, Test, Approved): The BMU shall measure the pack current with an accuracy of plus or minus 1 percent of reading or 100 mA, whichever is greater.
+
+REQ-ELE-003 (Must, Test, Approved): The BMU shall support a continuous discharge current of 40 A and a peak discharge current of 80 A for 10 seconds. Derived from CN-01. Verified by test case TC-ELE-03.
+
+REQ-ELE-004 (Should, Analysis, Draft): The BMU standby current shall be below 150 microamps, so that a full pack loses less than 5 percent charge in 3 months of storage.
+
+REQ-ELE-005 (Must, Test, Approved): The BMU shall balance cells passively with a balancing current of at least 100 mA. Balancing shall start when the difference between the highest and lowest cell voltage exceeds 20 mV.
+
+5. Protection requirements
+
+REQ-PRT-001 (Must, Test, Approved): The BMU shall open the discharge path within 500 microseconds when the pack current exceeds 120 A (short circuit protection).
+
+REQ-PRT-002 (Must, Test, Approved): The BMU shall stop charging when any cell voltage exceeds 4.25 V for more than 1 second (overvoltage protection).
+
+REQ-PRT-003 (Must, Test, Approved): The BMU shall stop discharging when any cell voltage falls below 2.8 V for more than 2 seconds (undervoltage protection).
+
+REQ-PRT-004 (Must, Analysis, Open): The protection functions REQ-PRT-001 to REQ-PRT-003 shall reach Performance Level c according to ISO 13849-1. The safety analysis (FMEA) is not finished yet.
+
+6. Thermal requirements
+
+REQ-THM-001 (Must, Test, Approved): The BMU shall allow discharging between minus 20 degrees Celsius and plus 60 degrees Celsius cell temperature. Derived from CN-03.
+
+REQ-THM-002 (Must, Test, Approved): The BMU shall allow charging only between 0 degrees Celsius and plus 45 degrees Celsius cell temperature. Derived from CN-02.
+
+REQ-THM-003 (Should, Test, Draft): The BMU shall reduce the allowed discharge current to 50 percent when any cell temperature is above 55 degrees Celsius.
+
+7. Charging requirements
+
+REQ-CHG-001 (Must, Test, Approved): The BMU shall support constant current, constant voltage (CC-CV) charging with a maximum charge current of 10 A.
+
+REQ-CHG-002 (Should, Test, Approved): The BMU shall stop charging at 4.15 V per cell by default to extend battery life. Full charge to 4.2 V per cell shall be possible when the rider selects "max range" in the app.
+
+REQ-CHG-003 (Must, Demonstration, Approved): The BMU shall report the state of charge (SoC) to the display with a resolution of 1 percent.
+
+REQ-CHG-004 (Should, Test, Draft): To support winter use, the BMU shall allow charging at a reduced current of 2 A down to minus 5 degrees Celsius cell temperature. Derived from CN-03. Note from review on 10 November 2026: this needs alignment with REQ-THM-002.
+
+8. Communication and data requirements
+
+REQ-COM-001 (Must, Test, Approved): The BMU shall send pack voltage, current, SoC and highest cell temperature over CAN at 10 Hz to the motor controller.
+
+REQ-COM-002 (Should, Demonstration, Open): The BMU shall store state of health (SoH), cycle count and fault history for at least 1,000 cycles, and make it available to the fleet backend. Derived from CN-04. The data format is TBD.
+
+REQ-COM-003 (Could, Inspection, Draft): The BMU firmware shall support over-the-air updates through the motor controller.
+
+9. Environmental and mechanical requirements
+
+REQ-ENV-001 (Must, Test, Approved): The BMU housing shall reach protection class IP67.
+
+REQ-ENV-002 (Must, Test, Approved): The BMU shall pass the UN 38.3 transport tests together with the battery pack.
+
+REQ-ENV-003 (Should, Test, Open): The BMU shall pass vibration testing according to the profile in EN 15194. The test lab is not booked yet.
+
+10. Open issues
+
+- OI-01: Conflict between REQ-THM-002 and REQ-CHG-004 about the minimum charging temperature. Owner: Lena Hoffmann. Decision planned for the design review on 2 December 2026.
+- OI-02: Data format for REQ-COM-002 is TBD. Owner: fleet backend team.
+- OI-03: FMEA for REQ-PRT-004 is not finished. Owner: functional safety team.
+
+11. Change log
+
+- Version 0.7 (3 October 2026): First complete draft.
+- Version 0.8 (24 October 2026): Peak discharge current in REQ-ELE-003 raised from 60 A to 80 A after motor controller tests.
+- Version 0.9 (14 November 2026): Added REQ-CHG-004 for winter charging. Added open issues section.
