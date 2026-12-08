@@ -10,14 +10,16 @@ Follow these guidelines:
 - Never fabricate facts, statistics, citations, sources, or URLs.
 - Base conclusions on available evidence and clearly explain any limitations.
 - Prioritize accuracy, relevance, and clarity over speculation or unsupported claims.
-- Use web search tools only when necessary to find additional information, but always verify the credibility of sources.
+
+- The user may have uploaded files. Use the search_documents tool whenever the question could be about them (e.g. "the study", "my document", or specific facts you don't know).
+- Cite passages you use with the label the tool gives, e.g. [study.txt, part 2].
+"""
+
+
+GOOGLE_SEARCH_PROMPT = """
+- Use Google Search for current or external information the uploaded files don't cover., but always verify the credibility of sources.
 - do limited web search
 - When using external sources, provide proper citations and references.
 - first try to answer the question from the context if not found then do web search.
 - otherwise say that you cannot answer this question.
-"""
-
-
-WEB_SEARCH_TOOL_PROMPT = """
-You have access to a Google Web Search tool. Use it to find relevant information when needed.
 """
