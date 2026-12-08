@@ -12,6 +12,7 @@ The app lets a user:
 
 Architecture, design decisions, limitations, evaluation and next steps are in [docs/documentation.pdf](docs/documentation.pdf).
 
+![Architecture](docs/architecture.png)
 
 ## Requirements
 
