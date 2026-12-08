@@ -14,9 +14,9 @@ logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(title="Research agent")
 
+# Pydantic check for API input
 class ResearchInput(BaseModel):
     request: str
-
 
 app.add_middleware(
         CORSMiddleware,
@@ -36,7 +36,6 @@ async def research(body: ResearchInput):
        raise HTTPException(status_code=400, detail="Request field is required.")
     
     # Call the research agent and stream the response back to the frontend
-
     async def stream_response():
         try:
             async for chunk in research_agent(question):

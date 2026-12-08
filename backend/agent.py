@@ -11,12 +11,9 @@ from vector_store import vector_store
 from embeddings import embed_texts
 import config
 
-
-load_dotenv()
-
 logger = logging.getLogger(__name__)
 
-client = genai.Client()
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 
 # Gemini's built-in Google Search. Gemini decides when to search and what to search for.
 # Off by default: it needs a key with billing enabled.
